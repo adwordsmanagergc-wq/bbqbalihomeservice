@@ -21,7 +21,7 @@
   var minGuests = tier.minGuests || P.MIN_GUESTS || 6;
 
   var grillParam = param("grill");
-  var state = { guests: minGuests, area: P.AREAS[0].id, grill: (grillParam === "Gas" ? "Gas" : "Charcoal"), extras: {}, ask: {} };
+  var state = { guests: minGuests, area: P.AREAS[0].id, grill: (grillParam === "Gas" ? "Gas" : "Charcoal"), extras: {}, ask: {}, date: "", time: "" };
 
   // Optional extras apply to the food packages only (not hire-only or enquire-only).
   var extrasEnabled = !!(B.extras && B.extras.length) && !tier.hireOnly && !tier.enquireOnly;
@@ -48,6 +48,9 @@
     priceUsd: document.getElementById("price-usd"),
     bookBtn: document.getElementById("book-btn"),
     minNote: document.getElementById("min-note"),
+    date: document.getElementById("event-date"),
+    time: document.getElementById("event-time"),
+    holidayNote: document.getElementById("holiday-note"),
   };
 
   /* ---- Static tier content ---------------------------------------------- */
@@ -88,6 +91,50 @@
     return '<option value="' + a.id + '"' + (state.area === a.id ? " selected" : "") + ">" + a.label + suffix + "</option>";
   }).join("");
   el.area.addEventListener("change", function () { state.area = el.area.value; render(); });
+
+  /* ---- Event date + holiday surcharge ------------------------------------ */
+  var H = P.HOLIDAY || { pct: 0, dates: {} };
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  if (el.date) {
+    var now = new Date();
+    el.date.min = now.getFullYear() + "-" + pad(now.getMonth() + 1) + "-" + pad(now.getDate());
+    el.date.addEventListener("change", function () { state.date = el.date.value; render(); });
+    el.date.addEventListener("input", function () { state.date = el.date.value; render(); });
+  }
+  // Start time: every 30 min from 10am to 9pm
+  function timeLabel(t) {
+    var h = +t.slice(0, 2), m = t.slice(3);
+    return ((h + 11) % 12 + 1) + ":" + m + (h < 12 ? " am" : " pm");
+  }
+  if (el.time) {
+    var opts = ['<option value="">Choose a time…</option>'];
+    for (var mins = 10 * 60; mins <= 21 * 60; mins += 30) {
+      var t = pad(Math.floor(mins / 60)) + ":" + pad(mins % 60);
+      opts.push('<option value="' + t + '">' + timeLabel(t) + "</option>");
+    }
+    opts.push('<option value="flexible">Flexible / not sure yet</option>');
+    el.time.innerHTML = opts.join("");
+    el.time.addEventListener("change", function () { state.time = el.time.value; render(); });
+  }
+  function timeText() {
+    if (!state.time) return "not chosen yet";
+    return state.time === "flexible" ? "Flexible" : timeLabel(state.time);
+  }
+  function holidayName() { return state.date ? (H.dates[state.date.slice(5)] || "") : ""; }
+  function surchargePct() { return holidayName() ? H.pct : 0; }
+  function pctLabel() { return Math.round(H.pct * 100) + "%"; }
+  function dateLabel() {
+    if (!state.date) return "";
+    var d = new Date(state.date + "T12:00:00");
+    return d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short", year: "numeric" });
+  }
+  function renderHolidayNote() {
+    if (!el.holidayNote) return;
+    var h = holidayName();
+    el.holidayNote.hidden = !h;
+    el.holidayNote.innerHTML = h ? "🎄 <strong>" + h + "</strong> is close to fully booked. A " + pctLabel() +
+      " holiday surcharge applies" + (tier.enquireOnly ? " to your quote." : " and has been added to your total.") : "";
+  }
 
   /* ---- Gas vs charcoal toggle ------------------------------------------- */
   var grillToggle = document.getElementById("grill-toggle");
@@ -151,10 +198,12 @@
     var h = hireInfo();
     var delivery = deliveryFee();
     var extras = extrasTotal();
+    var subtotal = food + h.net + delivery + extras;
+    var surcharge = Math.round(subtotal * surchargePct());
     return {
       food: food, hire: h.net, hireFull: h.full, hireDiscount: h.discount,
       hireSaving: h.saving, hireNote: h.note, delivery: delivery, extras: extras,
-      total: food + h.net + delivery + extras,
+      subtotal: subtotal, surcharge: surcharge, total: subtotal + surcharge,
     };
   }
 
@@ -172,6 +221,8 @@
       L.push("• Guests: " + state.guests);
       L.push("• Grill: " + state.grill + " BBQ");
       L.push("• Location: " + areaLabel());
+      if (state.date) L.push("• Date: " + dateLabel() + (holidayName() ? " (" + holidayName() + ", " + pctLabel() + " holiday surcharge)" : ""));
+      if (state.time) L.push("• Time: " + timeText());
       var a1 = askSelected();
       if (a1.length) { L.push(""); L.push("🎪 Also interested in (please quote): " + a1.join(", ")); }
       L.push("");
@@ -205,6 +256,9 @@
     }
     L.push("");
     L.push("• Location: " + areaLabel() + (c.delivery > 0 ? " (delivery " + idr(c.delivery) + ")" : ""));
+    L.push("• Date: " + (state.date ? dateLabel() + (holidayName() ? " (" + holidayName() + ")" : "") : "not chosen yet"));
+    L.push("• Time: " + timeText());
+    if (c.surcharge > 0) L.push("• Holiday surcharge " + pctLabel() + ": " + idr(c.surcharge));
     L.push("");
     L.push("💰 ESTIMATED TOTAL: " + idr(c.total));
     L.push("   USD alternative price: approx. " + usdWords(c.total));
@@ -250,12 +304,15 @@
     el.guestVal.textContent = state.guests;
     renderGuestFlag();
     renderExtras();
+    renderHolidayNote();
 
     if (tier.enquireOnly) {
       el.priceBody.innerHTML =
         '<div class="review__line"><span>' + tier.name + " × " + state.guests + " guests</span>" +
         '<span class="amt">Quote on request</span></div>' +
-        '<div class="review__line"><span>Location — ' + areaLabel() + '</span><span class="amt">—</span></div>';
+        '<div class="review__line"><span>Location — ' + areaLabel() + '</span><span class="amt">—</span></div>' +
+        (holidayName() ? '<div class="review__line is-surcharge"><span>🎄 Holiday surcharge (' + holidayName() +
+          ')</span><span class="amt">+ ' + pctLabel() + "</span></div>" : "");
       el.priceIdr.textContent = "Please enquire";
       el.priceUsd.textContent = "We'll tailor a quote for you";
       el.bookBtn.textContent = "🟢 Enquire with the team";
@@ -278,6 +335,9 @@
       });
       html += '<div class="review__line"><span>Delivery — ' + area.label + '</span><span class="amt">' +
         (c.delivery > 0 ? idr(c.delivery) : (area.confirm ? "TBC" : "Incl.")) + "</span></div>";
+      if (c.surcharge > 0)
+        html += '<div class="review__line is-surcharge"><span>🎄 Holiday surcharge (' + pctLabel() + ', ' + holidayName() +
+          ')</span><span class="amt">+ ' + idr(c.surcharge) + "</span></div>";
       el.priceBody.innerHTML = html;
       el.priceIdr.textContent = idr(c.total);
       el.priceUsd.textContent = "~ " + usd(c.total);

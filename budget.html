@@ -122,6 +122,17 @@
             </div>
 
             <div class="card" style="padding:clamp(1.2rem,4vw,1.6rem);margin-bottom:1.4rem">
+              <div class="grid grid--2" style="gap:0 1rem">
+                <div class="field">
+                  <label for="event-date">Date of your BBQ</label>
+                  <input id="event-date" class="input" type="date" />
+                </div>
+                <div class="field">
+                  <label for="event-time">What time?</label>
+                  <select id="event-time" class="select"></select>
+                </div>
+              </div>
+              <div class="holiday-note" id="holiday-note" hidden style="margin:-.4rem 0 1.2rem"></div>
               <div class="field" style="margin:0">
                 <label for="area-select">Where's the BBQ happening?</label>
                 <select id="area-select" class="select"></select>

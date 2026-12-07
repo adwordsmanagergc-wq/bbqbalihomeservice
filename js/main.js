@@ -85,6 +85,21 @@
     document.querySelectorAll("[data-ig]").forEach(function (el) { el.setAttribute("href", b.instagram); });
   }
 
+  /* ---- Holiday "almost fully booked" banner (config: PRICING.HOLIDAY.banner) */
+  (function () {
+    var bn = P && P.HOLIDAY && P.HOLIDAY.banner;
+    if (!bn || !bn.show) return;
+    var t = new Date();
+    var today = t.getFullYear() + "-" + ("0" + (t.getMonth() + 1)).slice(-2) + "-" + ("0" + t.getDate()).slice(-2);
+    if (bn.hideAfter && today > bn.hideAfter) return;
+    var bar = document.createElement("div");
+    bar.className = "holiday-bar";
+    bar.setAttribute("role", "note");
+    bar.innerHTML = '<div class="wrap holiday-bar__inner"><span>' + bn.text + "</span>" +
+      (bn.cta ? '<a class="holiday-bar__cta" href="' + bn.href + '">' + bn.cta + " →</a>" : "") + "</div>";
+    document.body.insertBefore(bar, document.body.firstChild);
+  })();
+
   /* ---- Vercel Analytics custom events ----------------------------------- */
   // Vercel Web Analytics tracks page views automatically; conversion actions
   // (WhatsApp, phone, email, start-a-booking) must be sent as custom events.

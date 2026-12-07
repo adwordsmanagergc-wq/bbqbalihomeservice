@@ -250,6 +250,29 @@ window.PRICING = {
     { id: "other", label: "Somewhere else in Bali (we'll confirm on WhatsApp)", deliveryIdr: 0, confirm: true },
   ],
 
+  /* ---- Holiday surcharge + "almost fully booked" banner ----------------- *
+   *  dates: "MM-DD" (repeats every year). pct: 0.2 = 20% added to the whole
+   *  estimate (food, BBQ & chef hire, extras and delivery) on these dates.
+   *  banner: shown at the top of every page until hideAfter ("YYYY-MM-DD").
+   *  Set banner.show to false to turn the banner off.
+   */
+  HOLIDAY: {
+    pct: 0.2,
+    dates: {
+      "12-24": "Christmas Eve",
+      "12-25": "Christmas Day",
+      "12-31": "New Year's Eve",
+      "01-01": "New Year's Day",
+    },
+    banner: {
+      show: true,
+      hideAfter: "2027-01-01",
+      text: "🎄 Christmas &amp; New Year are close to fully booked! A 20% holiday surcharge applies on 24, 25 &amp; 31 Dec and 1 Jan.",
+      cta: "Book your date",
+      href: "menu.html",
+    },
+  },
+
   /* ---- Budget options (home-page "Choose your budget" dropdown) --------- *
    *  A simpler, budget-first path shown on the home page. Choosing one opens
    *  budget.html, which asks for guest count + location and shows the price:

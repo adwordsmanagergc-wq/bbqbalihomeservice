@@ -452,3 +452,18 @@ ul { margin: 0; padding: 0; list-style: none; }
 .g-tile:hover img { transform: scale(1.04); }
 .g-tile figcaption { position: absolute; left: 8px; bottom: 8px; background: rgba(0,0,0,0.5); color: #fff;
   font-size: 0.72rem; font-weight: 700; padding: 0.28rem 0.65rem; border-radius: 999px; backdrop-filter: blur(3px); }
+
+/* ---- Holiday banner + surcharge (config: PRICING.HOLIDAY) --------------- */
+.holiday-bar { background: linear-gradient(90deg, #8f1d14, #c2361f); color: #fff; font-size: 0.9rem; line-height: 1.4; }
+.holiday-bar__inner { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.35rem 1rem;
+  padding-block: 0.6rem; text-align: center; }
+.holiday-bar__cta { color: #fff; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; white-space: nowrap; }
+.holiday-note { margin-top: 0.7rem; background: rgba(224,74,47,0.12); border: 1px solid rgba(224,74,47,0.45);
+  border-radius: var(--radius-sm); padding: 0.75rem 1rem; font-size: 0.9rem; }
+.holiday-note[hidden] { display: none; }
+.review__line.is-surcharge span { color: var(--ember); font-weight: 700; }
+@media (max-width: 860px)  {
+  /* Keep the closed mobile menu fully hidden (the holiday bar pushes the header down). */
+  .nav__menu { visibility: hidden; transition: transform 0.35s var(--ease), visibility 0s linear 0.35s; }
+  .nav__menu.is-open { visibility: visible; transition: transform 0.35s var(--ease), visibility 0s; }
+}
