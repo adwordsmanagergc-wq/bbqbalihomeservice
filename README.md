@@ -2,7 +2,7 @@
 
 A modern, mobile-first rebuild of [bbqbalihomeservice.com](https://bbqbalihomeservice.com) —
 at-home BBQ & private chef hire across Bali. Same branding, same contact channels
-(WhatsApp + email), rebuilt as a fast, app-like experience with a native
+(WhatsApp), rebuilt as a fast, app-like experience with a native
 **Interactive Menu & Price Builder**.
 
 Built as a **plain static site** — just HTML, CSS and vanilla JavaScript. No build
@@ -20,14 +20,14 @@ on any static host and it's live.
 | How It Works | `about.html` | The at-home BBQ concept + same-day (before 11am) booking |
 | Gallery | `gallery.html` | Photo grid linking to Instagram |
 | FAQ | `faq.html` | Accordion of all questions, cleaned up & de-duplicated |
-| Contact | `contact.html` | WhatsApp click-to-chat, email, and a large-group / wedding enquiry form |
+| Contact | `contact.html` | WhatsApp click-to-chat and a large-group / wedding enquiry form |
 
 Shared pieces:
 
 ```
 css/styles.css      Design system (charcoal / ember-red / warm-white)
 css/builder.css     Styles specific to the price builder
-js/main.js          Nav, scroll reveal, FAQ accordion, WhatsApp/email wiring
+js/main.js          Nav, scroll reveal, FAQ accordion, WhatsApp wiring
 js/builder.js       The price-builder engine (reads data/pricing.js)
 data/pricing.js     ⭐ ALL prices, packages, menu items, fees & areas
 assets/img/         Image drop-in folder (see assets/img/README.md)
@@ -50,7 +50,7 @@ From that one file you can change:
 - **Group-size tiers** (currently 6–9, 10–19, 20+)
 - **Optional extras** (drinks, dessert, veg/vegan, bartender…)
 - **Delivery areas & fees** (`AREAS`)
-- **Contact details** — WhatsApp number, email, Instagram (`BUSINESS`)
+- **Contact details** — WhatsApp number, Instagram (`BUSINESS`)
 
 Change a number, refresh the page — the builder, the totals and the pre-filled
 WhatsApp message all update automatically.

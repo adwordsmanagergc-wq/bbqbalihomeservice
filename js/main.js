@@ -72,7 +72,7 @@
     });
   });
 
-  /* ---- Wire WhatsApp + email links from config -------------------------- */
+  /* ---- Wire WhatsApp links from config -------------------------- */
   var P = window.PRICING;
   if (P && P.BUSINESS) {
     var b = P.BUSINESS;
@@ -80,10 +80,6 @@
       var preset = el.getAttribute("data-wa-text") || "";
       var base = "https://wa.me/" + b.whatsappNumber;
       el.setAttribute("href", preset ? base + "?text=" + encodeURIComponent(preset) : base);
-    });
-    document.querySelectorAll("[data-email]").forEach(function (el) {
-      el.setAttribute("href", "mailto:" + b.email);
-      if (el.hasAttribute("data-email-text")) el.textContent = b.email;
     });
     document.querySelectorAll("[data-wa-display]").forEach(function (el) { el.textContent = b.whatsappDisplay; });
     document.querySelectorAll("[data-ig]").forEach(function (el) { el.setAttribute("href", b.instagram); });

@@ -19,7 +19,6 @@ const SITE = {
   tagline: "Bali BBQ & Chef Hire",
   whatsappNumber: "6281776666692",
   whatsappDisplay: "+62 817 7666 6692",
-  email: "gedebarosa04@gmail.com",
   instagram: "https://www.instagram.com/bbqbalihomeservice/",
   hireFeeIdr: 1800000,
   minGuests: 6,

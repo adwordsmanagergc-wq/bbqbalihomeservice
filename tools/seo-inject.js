@@ -67,7 +67,7 @@ const PAGES = {
   },
   "contact.html": {
     title: "Contact &amp; Get a Quote — BBQ Bali Home Service",
-    desc: "Book your Bali BBQ or request a quote for large groups and weddings (200+). WhatsApp click-to-chat, email, and an enquiry form for tailored catering.",
+    desc: "Book your Bali BBQ or request a quote for large groups and weddings (200+). WhatsApp click-to-chat and an enquiry form for tailored catering.",
     canonical: DOMAIN + "/contact.html", ogType: "website",
     jsonld: [crumb([{ name: "Home", url: DOMAIN + "/" }, { name: "Contact", url: DOMAIN + "/contact.html" }])],
   },
